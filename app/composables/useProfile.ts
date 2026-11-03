@@ -8,9 +8,13 @@ import { computed, toValue, type Ref, type MaybeRef } from 'vue'
 import type { ProfileReport } from '~/shared/types'
 
 export function profileUrlFor(jobId: string): string {
-   return jobId === 'demo'
+   const id = jobId.trim()
+   if (!id) {
+      throw new Error('profileUrlFor requires a non-empty job id.')
+   }
+   return id === 'demo'
        ? '/api/sample-profile'
-       : `/api/profile/${encodeURIComponent(jobId)}`
+       : `/api/profile/${encodeURIComponent(id)}`
 }
 
 export interface ProfileQuery {
@@ -26,8 +30,10 @@ export function useProfile(jobId: MaybeRef<string>): ProfileQuery {
    const { data, pending, error, execute } = useAsyncData<ProfileReport | null>(
       () => `profile:${id.value}`,
       async () => {
+         const current = id.value.trim()
+         if (!current) return null
          // A relative URL keeps same-origin on both server and client.
-         return await $fetch<ProfileReport>(profileUrlFor(id.value))
+         return await $fetch<ProfileReport>(profileUrlFor(current))
       },
       { server: true, watch: [id] },
    )

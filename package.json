@@ -16,13 +16,13 @@
       "test": "bun test server/services/profile.test.ts"
    },
    "dependencies": {
-      "chart.js": "^4.5.1",
-      "nuxt": "^4.5.2",
+      "chart.js": "^4.6.1",
+      "nuxt": "^4.6.3",
       "nodejs-polars": "0.26.1",
       "vue-chartjs": "^5.3.4"
    },
    "devDependencies": {
-      "@types/bun": "latest",
+      "@types/bun": "^1.4.4",
       "typescript": "^7.0.2"
    },
    "engines": {

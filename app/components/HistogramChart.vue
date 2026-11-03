@@ -24,8 +24,7 @@ async function render() {
    chart?.destroy()
    chart = null
    if (!el || !props.bins?.length) return
-   const mod = await import('chart.js')
-   const { Chart: ChartClass } = mod
+   const { default: ChartClass } = await import('chart.js/auto')
 
    chart = new ChartClass(el, {
       type: 'bar',

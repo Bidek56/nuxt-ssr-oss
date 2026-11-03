@@ -11,7 +11,7 @@ export default defineNuxtConfig({
 
    future: {
       compatibilityVersion: 4,
-      },
+   },
 
    // ---- Type sharing client<->server ------------------------------------
    // `shared/types.ts` is pure interfaces (erased at build), so it is safe to
@@ -22,14 +22,21 @@ export default defineNuxtConfig({
       paths: {
          '@shared': ['./shared/types.ts'],
          '@shared/*': ['./shared/*.ts'],
-        },
       },
+   },
 
    vite: {
       alias: {
          '@shared': fileURLToPath(new URL('./shared/types.ts', import.meta.url)),
-        },
       },
+      optimizeDeps: {
+         include: [
+            '@vue/devtools-core',
+            'chart.js',
+            'chart.js/auto',
+         ],
+      }
+   },
 
    css: ['~/assets/css/main.css'],
 
@@ -50,8 +57,8 @@ export default defineNuxtConfig({
             'nodejs-polars-linux-x64-gnu',
             'nodejs-polars-linux-arm64-gnu',
             'nodejs-polars-win32-x64-msvc',
-            ],
-        },
+         ],
+      },
    },
 
    // ---- Runtime configuration --------------------------------------------
@@ -68,11 +75,11 @@ export default defineNuxtConfig({
       tmpDir: './.tmp',                  // per-job working area on disk
       profileConcurrency: 2,
       profileTimeoutMs: 5 * 60 * 1000,
-     },
+   },
    public: {
       appName: 'Polars CSV Profiler',
       maxFileSizeMb: 200,
-     },
+   },
 
    // ---- UX niceties -------------------------------------------------------
    devTools: { enabled: false },
@@ -83,10 +90,10 @@ export default defineNuxtConfig({
          meta: [
             { name: 'description', content: 'Server-rendered data profiling for arbitrary CSVs, powered by Rust via nodejs-polars.' },
             { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-            ],
+         ],
          link: [
             { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
-            ],
-        },
+         ],
       },
+   },
 })
