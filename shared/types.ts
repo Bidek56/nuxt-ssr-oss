@@ -10,104 +10,104 @@
 // /api/profile contract, so it is the single source of truth for that boundary.
 
 export type DType =
-  | 'Integer'
-  | 'Float'
-  | 'Boolean'
-  | 'Date'
-  | 'Time'
-  | 'Duration'
-  | 'String'
-  | 'Other'
+  | "Integer"
+  | "Float"
+  | "Boolean"
+  | "Date"
+  | "Time"
+  | "Duration"
+  | "String"
+  | "Other";
 
-export type ColumnSeverity = 'ok' | 'warn' | 'error'
-export type QualityLevel = 'ok' | 'info' | 'warn' | 'error'
+export type ColumnSeverity = "ok" | "warn" | "error";
+export type QualityLevel = "ok" | "info" | "warn" | "error";
 
 export interface HistogramBin {
-  value: number   // lower bound of the bin
-  count: number
+  value: number; // lower bound of the bin
+  count: number;
 }
 
 export interface TopValue {
-  label: string
-  count: number
-  pct: number
+  label: string;
+  count: number;
+  pct: number;
 }
 
 export interface ColumnProfile {
-  name: string
-  dtype: DType
-  dtypeRaw: string
-  rowCount: number
-  nullCount: number
-  nullPct: number
-  distinctCount: number
-  cardinalityRatio: number   // distinct / rowCount (sampled)
-  isCategorical: boolean
-  sampled: boolean
+  name: string;
+  dtype: DType;
+  dtypeRaw: string;
+  rowCount: number;
+  nullCount: number;
+  nullPct: number;
+  distinctCount: number;
+  cardinalityRatio: number; // distinct / rowCount (sampled)
+  isCategorical: boolean;
+  sampled: boolean;
   numeric?: {
-    min: number
-    max: number
-    mean: number
-    median: number
-    std: number
-    q1: number
-    q3: number
-    histogram: HistogramBin[]
-  }
+    min: number;
+    max: number;
+    mean: number;
+    median: number;
+    std: number;
+    q1: number;
+    q3: number;
+    histogram: HistogramBin[];
+  };
   boolean?: {
-    trueCount: number
-    falseCount: number
-    truePct: number
-    falsePct: number
-  }
+    trueCount: number;
+    falseCount: number;
+    truePct: number;
+    falsePct: number;
+  };
   textual?: {
-    minLen: number
-    maxLen: number
-    avgLen: number
-    topValues: TopValue[]
-  }
-  topValues?: TopValue[]
-  issues: QualityMessage[]
+    minLen: number;
+    maxLen: number;
+    avgLen: number;
+    topValues: TopValue[];
+  };
+  topValues?: TopValue[];
+  issues: QualityMessage[];
 }
 
 export interface QualityMessage {
-  level: QualityLevel
-  column?: string
-  message: string
+  level: QualityLevel;
+  column?: string;
+  message: string;
 }
 
 export interface ProfileReport {
-  jobId: string
-  generatedAt: string
-  polarsVersion: string
+  jobId: string;
+  generatedAt: string;
+  polarsVersion: string;
   dataset: {
-    fileName: string
-    rowCount: number
-    columnCount: number
-    approxSizeBytes: number
-    readMs: number
-    duplicateRowCount: number
-    duplicateRowPct: number
-    sampleRows: number
-    sampleUsed: boolean
-  }
-  columns: ColumnProfile[]
-  previewRows: Array<Record<string, unknown>>
-  previewColumns: string[]
-  qualitySummary: QualityMessage[]
+    fileName: string;
+    rowCount: number;
+    columnCount: number;
+    approxSizeBytes: number;
+    readMs: number;
+    duplicateRowCount: number;
+    duplicateRowPct: number;
+    sampleRows: number;
+    sampleUsed: boolean;
+  };
+  columns: ColumnProfile[];
+  previewRows: Array<Record<string, unknown>>;
+  previewColumns: string[];
+  qualitySummary: QualityMessage[];
 }
 
 // Cheap metadata returned by /api/upload before the expensive profile runs.
 export interface UploadResult {
-  jobId: string
-  fileName: string
-  sizeBytes: number
-  createdAt: string
+  jobId: string;
+  fileName: string;
+  sizeBytes: number;
+  createdAt: string;
 }
 
 export interface JobSummary {
-  jobId: string
-  fileName: string
-  sizeBytes: number
-  createdAt: string
+  jobId: string;
+  fileName: string;
+  sizeBytes: number;
+  createdAt: string;
 }

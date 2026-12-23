@@ -9,7 +9,8 @@ Goal: a web app where a user uploads a CSV and the server produces a rich **data
 ## 1. Why this stack — and the one constraint that shapes everything
 
 `nodejs-polars` is Rust compiled to a native **N-API** binary (shipped per-OS/arch as optional-dep packages like `nodejs-polars-darwin-arm64`). It:
-- is **server-only** (Node / Bun / Deno) — explicitly *not* for browsers (that's `js-polars`),
+
+- is **server-only** (Node / Bun / Deno) — explicitly _not_ for browsers (that's `js-polars`),
 - runs fast on huge files via lazy evaluation,
 - is great for profiling (group-by, quantiles, cardinality, null counts, casting/inference).
 
@@ -34,7 +35,8 @@ Consequence: this is a **dynamic SSR** app (per-request uploads), **not** SSG/pr
 ```
 
 Two tiers, deliberately split:
-1. **Upload step** — multipart POST, validated & size-capped, streamed to a temp file. Returns a `jobId` + cheap metadata *without* doing the expensive profiling yet.
+
+1. **Upload step** — multipart POST, validated & size-capped, streamed to a temp file. Returns a `jobId` + cheap metadata _without_ doing the expensive profiling yet.
 2. **Profile step** — `GET /api/profile/:jobId` (and the SSR `report` page) reads the stored CSV with Polars, computes the report, and **caches** the JSON report so re-renders are instant.
 
 ---
@@ -103,23 +105,50 @@ All Polars code lives here only. Confirm exact method names at implementation ti
 - **Safety**: time-box the profiling (`AbortController`/timeout), set `nThreads` sensibly, cap output size (top-K, sample rows).
 
 Suggested output type (`app/types/profile.ts`), shared by client + server:
+
 ```ts
 export interface ColumnProfile {
-  name: string; dtype: DType;
-  nullCount: number; nullPct: number;
-  distinctCount: number; uniqueness: number;   // distinct/rowCount
-  numeric?: { min:number; max:number; mean:number; median:number; q25:number; q75:number; std:number;
-             histogram:{ binStart:number; count:number }[] };
-  textual?: { minLen:number; maxLen:number; avgLen:number; topValues:{ value:string; count:number }[] };
-  boolean?: { trueCount:number; falseCount:number };
+  name: string;
+  dtype: DType;
+  nullCount: number;
+  nullPct: number;
+  distinctCount: number;
+  uniqueness: number; // distinct/rowCount
+  numeric?: {
+    min: number;
+    max: number;
+    mean: number;
+    median: number;
+    q25: number;
+    q75: number;
+    std: number;
+    histogram: { binStart: number; count: number }[];
+  };
+  textual?: {
+    minLen: number;
+    maxLen: number;
+    avgLen: number;
+    topValues: { value: string; count: number }[];
+  };
+  boolean?: { trueCount: number; falseCount: number };
 }
 export interface ProfileReport {
-  jobId: string; generatedAt: string;
-  dataset: { rowCount:number; columnCount:number; approxSizeBytes:number; readMs:number;
-             duplicateRowCount:number; sampleRows:number };
+  jobId: string;
+  generatedAt: string;
+  dataset: {
+    rowCount: number;
+    columnCount: number;
+    approxSizeBytes: number;
+    readMs: number;
+    duplicateRowCount: number;
+    sampleRows: number;
+  };
   columns: ColumnProfile[];
-  sampleRows: Record<string, unknown>[];   // first N rows for preview
-  quality: { level:'ok'|'warn'|'error'; messages: {level:string; message:string}[] };
+  sampleRows: Record<string, unknown>[]; // first N rows for preview
+  quality: {
+    level: "ok" | "warn" | "error";
+    messages: { level: string; message: string }[];
+  };
 }
 ```
 
@@ -156,33 +185,34 @@ export interface ProfileReport {
 ```ts
 // nuxt.config.ts (Nuxt 4 — modules + nitro keys, no Nuxt3 `build` alias surprises)
 export default defineNuxtConfig({
-  ssr: true,                 // dynamic per-request SSR
+  ssr: true, // dynamic per-request SSR
   // ...
   // Keep native Polars OUT of the client bundle & let Nitro load the real binary
   nitro: {
     externals: {
-      external: ['nodejs-polars'],   // do NOT bundle the native .node into anything
+      external: ["nodejs-polars"], // do NOT bundle the native .node into anything
     },
     // raise multipart/body limits for large CSVs
     // (h3/nitro body limits — verify exact key for 4.5; e.g. server config or middleware)
     // set a hard cap so we never OOM; we also cap in /api/upload
     // store temp files; ensure .tmp/ is on the runtime container's writable fs
-    base: '/',
+    base: "/",
   },
   // Make sure Polars is never optimized/bundled for the client
   vite: {
-    ssr: { noExternal: [] },   // leave defaults; never force nodejs-polars into client
+    ssr: { noExternal: [] }, // leave defaults; never force nodejs-polars into client
   },
   runtimeConfig: {
     maxUploadBytes: 200 * 1024 * 1024,
     sampleRows: 100_000,
-    tmpDir: process.env.TMP_DIR || '.tmp',
+    tmpDir: process.env.TMP_DIR || ".tmp",
     reportTtlMs: 60 * 60 * 1000,
   },
-})
+});
 ```
 
 **Externalization is the make-or-break step.** In practice:
+
 - The only file importing `nodejs-polars` is `server/utils/polars.ts`. Never import it from `app/**` or a shared client util.
 - Add `nodejs-polars` to `nitro.externals.external` so the runtime `require`s the native binary instead of bundling it.
 - Verify the platform optional-dep is installed for the **target runtime OS/arch** (Bun's CI/build host must match the runtime host — e.g. `darwin-arm64` for this Mac; `linux-x64-gnu` for a Linux container). Don't build on the wrong platform.
@@ -198,6 +228,7 @@ bunx nuxi dev               # dev server (Nitro) — runs on Bun
 bunx nuxi build             # → .output/ (Nitro standalone-ish bundle, Polars externalized)
 bun .output/server/index.mjs# prod server on Bun (alternatively: node .output/server/index.mjs)
 ```
+
 - Use **Bun** as the dev/runtime; keep Node as the fallback. Pin `nodejs-polars` to a known-good version (`0.26.1`) since it releases frequently.
 - The native binary is in `node_modules` — add it to a `.dockerignore`/build step that re-`bun install` on the target platform; **never** copy `node_modules` across platforms without reinstalling.
 
@@ -214,43 +245,49 @@ bun .output/server/index.mjs# prod server on Bun (alternatively: node .output/se
 ## 10. Phased roadmap
 
 **Phase 0 — Scaffold (½ day)**
+
 - Add Nuxt 4 + `nodejs-polars` via `bun add`; confirm `import pl` works in a `server/api/test.get.ts` returning a small `df` summary. **Gate:** a route that loads a real CSV with Polars and returns JSON via Bun.
 - Add `app/types/profile.ts`.
 
 **Phase 1 — Upload + temp storage (½–1 day)**
+
 - `POST /api/upload` with size caps + stream to `.tmp`. `jobStore` + TTL. `DELETE /api/jobs/:jobId`.
 - **Gate:** upload a real CSV, get `jobId`, file exists on disk, 413 on oversize.
 
 **Phase 2 — Profiling engine (1–1.5 days)**
+
 - `server/utils/polars.ts` + `profile.ts`: dataset summary + `ColumnProfile` per column + `sampleRows` + `quality`.
 - `GET /api/profile/:jobId` with caching + timeout.
 - **Gate:** run on a 10M-row file; sane memory, sub-second on cached, no OOM, top-K + histogram present.
 
 **Phase 3 — SSR report UI (1–1.5 days)**
+
 - `pages/index.vue` (upload) + `pages/report/[jobId].vue` (SSR `useProfile` via serverFetch).
 - Components: `ColumnCard`, `NullBars`, `DTypeBadge`, `SampleTable`, `QualityChecks` (SSR-safe); `Histogram`/`TopValues` client-only.
 - **Gate:** first paint shows report HTML with charts as skeleton; no hydration warnings; report crawlable.
 
 **Phase 4 — Hardening (1 day)**
+
 - Job concurrency queue + per-job timeout/memory caps; chart bundle-budget check; `.env`/runtimeConfig; error surfaces for corrupted/oversized/garbage input; accessibility; small unit tests on `profile.ts` with fixture CSVs (Vitest on Vitest-node; Polars runs in node/bun).
 
 **Phase 5 — Deploy (½–1 day)**
+
 - Build on **matching OS/arch** (linux-x64 for containers); reinstall native binary in image; run with Bun; health check; temp-dir/volume; rate-limit `/api/upload`.
 
 ---
 
 ## 11. Key risks & mitigations
 
-| Risk | Mitigation |
-|---|---|
-| Native `nodejs-polars` leaks into client bundle / browser crash | Polars import **only** in `server/**`; `nitro.externals.external`; never reference in client |
-| Built on wrong OS/arch → missing binary at runtime | Build/run on matching platform; reinstall `node_modules` on target; pin version `0.26.1` |
-| Huge CSV → OOM / hang | Low-memory lazy read, column pruning, **sampled** heavy stats, per-job **timeout**, cap concurrency, upload **size limits** |
-| Hydration mismatch on SSR charts | `<ClientOnly>`/mount-gated charts; consistent server/client initial data; `useFetch`/serverFetch parity |
-| `jobStore` not shared in multi-instance | Interface it; swap to Redis/object-store for prod |
-| Polars API drift (frequent releases) | **Pin the version**; confirm exact method names (`readCSV`, `distinct().len()`, `cut`/`bin`, `group_by()`) at Phase 2 |
-| Temp file leak / DoS | TTL + scheduled cleanup + `DELETE`; cap disk usage |
-| Security (path traversal, injection) | Opaque `jobId` (UUID), no user-controlled paths, validate inputs, rate-limit upload |
+| Risk                                                            | Mitigation                                                                                                                  |
+| --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Native `nodejs-polars` leaks into client bundle / browser crash | Polars import **only** in `server/**`; `nitro.externals.external`; never reference in client                                |
+| Built on wrong OS/arch → missing binary at runtime              | Build/run on matching platform; reinstall `node_modules` on target; pin version `0.26.1`                                    |
+| Huge CSV → OOM / hang                                           | Low-memory lazy read, column pruning, **sampled** heavy stats, per-job **timeout**, cap concurrency, upload **size limits** |
+| Hydration mismatch on SSR charts                                | `<ClientOnly>`/mount-gated charts; consistent server/client initial data; `useFetch`/serverFetch parity                     |
+| `jobStore` not shared in multi-instance                         | Interface it; swap to Redis/object-store for prod                                                                           |
+| Polars API drift (frequent releases)                            | **Pin the version**; confirm exact method names (`readCSV`, `distinct().len()`, `cut`/`bin`, `group_by()`) at Phase 2       |
+| Temp file leak / DoS                                            | TTL + scheduled cleanup + `DELETE`; cap disk usage                                                                          |
+| Security (path traversal, injection)                            | Opaque `jobId` (UUID), no user-controlled paths, validate inputs, rate-limit upload                                         |
 
 ---
 

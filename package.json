@@ -1,32 +1,32 @@
 {
-   "name": "nuxt-ssr-oss",
-   "type": "module",
-   "private": true,
-   "description": "Server-rendered CSV data profiling app (Nuxt 4 SSR + nodejs-polars + Bun)",
-   "scripts": {
-      "dev": "nuxi dev",
-      "build": "nuxi build",
-      "build:start": "bun .output/server/index.mjs",
-      "start": "node .output/server/index.mjs",
-      "start:bun": "bun .output/server/index.mjs",
-      "preview": "nuxi preview",
-      "generate": "nuxi generate",
-      "postinstall": "nuxi prepare",
-      "typecheck": "nuxi typecheck",
-      "test": "bun test server/services/profile.test.ts"
-   },
-   "dependencies": {
-      "chart.js": "^4.6.1",
-      "nuxt": "^4.6.3",
-      "nodejs-polars": "0.26.1",
-      "vue-chartjs": "^5.3.4"
-   },
-   "devDependencies": {
-      "@types/bun": "^1.4.4",
-      "typescript": "^7.0.2"
-   },
-   "engines": {
-      "bun": ">=1.1.0",
-      "node": ">=26.0.0"
-   }
+  "name": "nuxt-ssr-oss",
+  "type": "module",
+  "private": true,
+  "description": "Server-rendered CSV data profiling app (Nuxt 4 SSR + nodejs-polars + Bun)",
+  "scripts": {
+    "dev": "nuxi dev",
+    "build": "nuxi build",
+    "build:start": "bun .output/server/index.mjs",
+    "start": "node .output/server/index.mjs",
+    "start:bun": "bun .output/server/index.mjs",
+    "preview": "nuxi preview",
+    "generate": "nuxi generate",
+    "postinstall": "nuxi prepare",
+    "typecheck": "nuxi typecheck",
+    "test": "bun test server/services/profile.test.ts"
+  },
+  "dependencies": {
+    "chart.js": "^4.6.3",
+    "nuxt": "^4.7.1",
+    "nodejs-polars": "0.26.2",
+    "vue-chartjs": "^5.3.7"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.5",
+    "typescript": "^7.0.2"
+  },
+  "engines": {
+    "bun": ">=1.1.0",
+    "node": ">=26.0.0"
+  }
 }

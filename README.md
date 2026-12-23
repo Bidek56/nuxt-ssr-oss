@@ -11,7 +11,7 @@ is inline SVG, so crawlers and no-JS visitors get a complete, semantic report.
 
 ## Highlights
 
-- **Dynamic SSR** — each request may profile a *different* CSV; nothing is
+- **Dynamic SSR** — each request may profile a _different_ CSV; nothing is
   prerendered.
 - **Native engine, isolated** — `nodejs-polars` is a native binary and is
   imported in exactly one file (`server/utils/polars.ts`); it is externalized in
@@ -43,19 +43,19 @@ Client hydrates charts (chart.js) ──► report page
 
 ### Where the code lives
 
-| Area                         | Path                                              |
-|------------------------------|---------------------------------------------------|
-| Native Polars facade         | `server/utils/polars.ts`  (the *only* native import) |
-| Temp storage / job lifecycle | `server/utils/storage.ts`, `server/services/job.ts` |
-| Demo dataset generator        | `server/utils/sampleData.ts`                        |
-| The profiler                  | `server/services/profile.ts` (uses only `pl`)       |
-| Demo profile route            | `server/api/sample-profile.get.ts`                  |
-| Upload route                   | `server/api/upload.post.ts`                        |
-| Profile route                  | `server/api/profile/[jobId].get.ts`                |
-| Job delete / health           | `server/api/jobs/[jobId].delete.ts`, `server/api/health.get.ts` |
-| TTL cleanup plugin            | `server/plugins/cleanup.ts`                         |
-| Shared types                  | `shared/types.ts` (type-only, erased — safe everywhere) |
-| UI / SSR pages                | `app/` (pages, components, composables, styles)    |
+| Area                         | Path                                                            |
+| ---------------------------- | --------------------------------------------------------------- |
+| Native Polars facade         | `server/utils/polars.ts` (the _only_ native import)             |
+| Temp storage / job lifecycle | `server/utils/storage.ts`, `server/services/job.ts`             |
+| Demo dataset generator       | `server/utils/sampleData.ts`                                    |
+| The profiler                 | `server/services/profile.ts` (uses only `pl`)                   |
+| Demo profile route           | `server/api/sample-profile.get.ts`                              |
+| Upload route                 | `server/api/upload.post.ts`                                     |
+| Profile route                | `server/api/profile/[jobId].get.ts`                             |
+| Job delete / health          | `server/api/jobs/[jobId].delete.ts`, `server/api/health.get.ts` |
+| TTL cleanup plugin           | `server/plugins/cleanup.ts`                                     |
+| Shared types                 | `shared/types.ts` (type-only, erased — safe everywhere)         |
+| UI / SSR pages               | `app/` (pages, components, composables, styles)                 |
 
 The profiler imports **only** `pl` from `server/utils/polars.ts` — never
 `nodejs-polars` directly — so the native dependency stays in one place and is
@@ -97,28 +97,28 @@ bun run start            # node .output/server/index.mjs
 
 All server-side knobs live in `runtimeConfig` in `nuxt.config.ts`:
 
-| Key              | Default    | Meaning                                              |
-|------------------|------------|-----------------------------------------------------|
-| `maxUploadBytes` | 200 MB     | Max accepted upload size                             |
-| `sampleRows`     | 100 000    | Heavy stats computed over at most this many rows     |
-| `previewRows`    | 25         | Leading rows shown in the sample table               |
-| `histogramBins`  | 30         | Bins per numeric histogram                           |
-| `topValues`      | 10         | Top-N most frequent values per column                |
-| `jobTtlMs`       | 30 min     | After which job dirs/reports are pruned             |
-| `tmpDir`         | `./.tmp`   | Per-job working area (`data.csv` + `report.json`)    |
+| Key              | Default  | Meaning                                           |
+| ---------------- | -------- | ------------------------------------------------- |
+| `maxUploadBytes` | 200 MB   | Max accepted upload size                          |
+| `sampleRows`     | 100 000  | Heavy stats computed over at most this many rows  |
+| `previewRows`    | 25       | Leading rows shown in the sample table            |
+| `histogramBins`  | 30       | Bins per numeric histogram                        |
+| `topValues`      | 10       | Top-N most frequent values per column             |
+| `jobTtlMs`       | 30 min   | After which job dirs/reports are pruned           |
+| `tmpDir`         | `./.tmp` | Per-job working area (`data.csv` + `report.json`) |
 
 Public config (`public: { appName, maxFileSizeMb }`) is exposed to the client.
 
 ## API
 
-| Method | Route                  | Body / Result                                   |
-|--------|------------------------|-------------------------------------------------|
-| `POST` | `/api/upload`          | `multipart/form-data` `file` → `UploadResult` (jobId…) |
-| `GET`  | `/api/profile/:jobId`  | → `ProfileReport` (cached after first build)     |
-| `GET`  | `/api/sample-profile`  | → `ProfileReport` for the built-in demo dataset  |
-| `GET`  | `/api/sample.csv`      | → demo CSV file (download / SEO smoke test)      |
-| `DELETE`| `/api/jobs/:jobId`    | → `{ removed: boolean }`                         |
-| `GET`  | `/api/health`          | → liveness + Polars version + runtime info       |
+| Method   | Route                 | Body / Result                                          |
+| -------- | --------------------- | ------------------------------------------------------ |
+| `POST`   | `/api/upload`         | `multipart/form-data` `file` → `UploadResult` (jobId…) |
+| `GET`    | `/api/profile/:jobId` | → `ProfileReport` (cached after first build)           |
+| `GET`    | `/api/sample-profile` | → `ProfileReport` for the built-in demo dataset        |
+| `GET`    | `/api/sample.csv`     | → demo CSV file (download / SEO smoke test)            |
+| `DELETE` | `/api/jobs/:jobId`    | → `{ removed: boolean }`                               |
+| `GET`    | `/api/health`         | → liveness + Polars version + runtime info             |
 
 ## Single-instance vs multi-instance
 
